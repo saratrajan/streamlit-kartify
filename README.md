@@ -94,9 +94,24 @@ Kartify: question -> routing -> data retrieval -> answer -> evaluation
 
 ### Without Docker
 
-The application expects an OpenAI API key in the environment used by the OpenAI client. Then run:
+The application reads the API key and optional base URL from the environment used by the OpenAI client.
+
+In Bash:
 
 ```bash
+export OPENAI_API_KEY="your-api-key"
+export OPENAI_BASE_URL="your-base-url"  # optional, defaults to https://api.openai.com/v1
+
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+In PowerShell:
+
+```powershell
+$env:OPENAI_API_KEY = "your-api-key"
+$env:OPENAI_BASE_URL = "your-base-url"
+
 pip install -r requirements.txt
 streamlit run app.py
 ```
