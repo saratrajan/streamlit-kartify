@@ -10,31 +10,23 @@ This project is primarily an example of an AI application and workflow—not a m
 
 ```mermaid
 flowchart TD
-    U[Customer in browser] --> S[Streamlit UI\napp.py]
-    S -->|Customer ID| DB[(kartify.db\nSQLite orders table)]
-    DB -->|Customer's orders| S
-    S -->|Select order and ask question| G[LangGraph workflow]
+    U[Customer] --> APP[Streamlit app]
+    APP --> WF[Order support workflow]
+    WF <--> DB[(SQLite order database)]
+    WF --> SDK[LangChain / OpenAI SDK]
+    ENV[API key + base URL] --> SDK
+    SDK --> API[Configured model endpoint]
+    API --> SDK
+    SDK --> WF
+    WF --> APP
 
-    G --> I[Intent classifier\nGPT-4o-mini]
-    I -->|Order query| A[Order agent\nGPT-4o-mini]
-    I -->|Escalation, exit, or unrelated| X[Exit response]
-    A -->|Tool call| T[fetch_order_details]
-    T -->|Parameterized SQL| DB
-    DB -->|Order context| T
-    T --> A
-    A --> E[Response evaluator\nGPT-4o]
-    E -->|Low groundedness or precision| A
-    E -->|Acceptable response| Q[Output safety guard\nGPT-4o]
-    Q -->|Blocked| X
-    Q -->|Safe| M[Save conversation memory]
-    M --> C[Conversation guard\nGPT-4o]
-    C -->|Blocked| X
-    C -->|Safe| R[Response rendered in browser]
-
-    D[Dockerfile] -. builds .-> K[Container image]
-    P[requirements.txt] -. dependencies .-> K
-    K -. runs .-> S
+    D[Dockerfile] -. packages .-> C[Container]
+    C -. runs .-> APP
 ```
+
+### API configuration and requests
+
+The app does not handle the API key or base URL directly. When it creates the `ChatOpenAI` clients in [`app.py:30`](app.py#L30) and [`app.py:31`](app.py#L31), the LangChain/OpenAI libraries pick up those settings automatically. The app sends model requests through `.invoke()`; the SDK adds the API key to each request, while the base URL tells it where to send the request. A custom base URL therefore receives the API key, so use only a URL you trust.
 
 ## End-to-end request flow
 
