@@ -86,6 +86,22 @@ Kartify: question -> routing -> data retrieval -> answer -> evaluation
 
 ### Without Docker
 
+Before installing the dependencies, create and activate a virtual environment from the project directory.
+
+Linux (Bash):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+python3 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
 The application reads the API key and optional base URL from the environment used by the OpenAI client.
 
 In Bash:
